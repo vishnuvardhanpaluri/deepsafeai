@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="DeepSafe AI Threat Detection Dashboard - Real-time monitoring and analysis prototype">
+    <title>DeepSafe Dashboard - AI Threat Detection (Demo)</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="logo-icon">DS</div>
+                    <span class="logo-text">Deep<span>Safe</span></span>
+                </div>
+                <div class="sidebar-badge">
+                    <span>🔬</span> Prototype Mode
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Analysis</div>
+                    <button class="nav-item active" data-panel="input">
+                        <span class="nav-item-icon">📥</span>
+                        Media Input
+                    </button>
+                    <button class="nav-item" data-panel="analysis">
+                        <span class="nav-item-icon">🧠</span>
+                        AI Analysis
+                    </button>
+                    <button class="nav-item" data-panel="camera">
+                        <span class="nav-item-icon">📹</span>
+                        Live Feed (Sim)
+                    </button>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Response</div>
+                    <button class="nav-item" data-panel="alerts">
+                        <span class="nav-item-icon">🚨</span>
+                        Alerts
+                        <span class="status-badge status-safe" id="alertCount" style="margin-left: auto;">0</span>
+                    </button>
+                    <button class="nav-item" data-panel="evidence">
+                        <span class="nav-item-icon">📁</span>
+                        Evidence
+                    </button>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Navigation</div>
+                    <a href="index.html" class="nav-item">
+                        <span class="nav-item-icon">🏠</span>
+                        Back to Website
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <span class="status-indicator"></span>
+                    System Online (Demo)
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <button class="mobile-toggle" id="sidebarToggle">
+                    <span>☰</span>
+                </button>
+                <h1 class="header-title">AI Threat Detection Dashboard</h1>
+                <div class="header-actions">
+                    <span class="status-badge status-warning">Demo Mode</span>
+                    <span class="header-time" id="currentTime">--:--:--</span>
+                </div>
+            </header>
+
+            <div class="main-body">
+                <!-- Input Panel -->
+                <div class="panel" id="panel-input">
+                    <div class="dashboard-grid">
+                        <div class="col-8">
+                            <div class="dash-card">
+                                <div class="dash-card-header">
+                                    <div class="dash-card-title">
+                                        <span>📥</span> Media Input for AI Threat Analysis (Demo)
+                                    </div>
+                                </div>
+                                <div class="dash-card-body">
+                                    <div class="input-tabs">
+                                        <button class="input-tab active" data-type="image">📷 Image</button>
+                                        <button class="input-tab" data-type="video">🎬 Video</button>
+                                    </div>
+
+                                    <div class="input-zone" id="dropZone">
+                                        <div class="input-zone-icon">📁</div>
+                                        <p class="input-zone-text">Drag & drop file here or click to browse</p>
+                                        <p class="input-zone-hint">Supports: JPG, PNG, MP4, WebM (Demo classification
+                                            based on filename)</p>
+                                        <input type="file" id="fileInput" accept="image/*,video/*" hidden>
+                                    </div>
+
+                                    <div id="filePreviewContainer"></div>
+
+                                    <button class="btn btn-primary btn-lg" id="analyzeBtn"
+                                        style="width: 100%; margin-top: 1rem;" disabled>
+                                        <span>🧠</span> Analyze with AI (Demo)
+                                    </button>
+
+                                    <div
+                                        style="margin-top: 1rem; padding: 1rem; background: var(--color-surface); border-radius: var(--radius-lg);">
+                                        <p
+                                            style="font-size: 0.75rem; color: var(--color-text-muted); text-align: center;">
+                                            💡 <strong>Demo Tip:</strong> Files with "threat", "attack", "harmful",
+                                            "danger", or "violence"
+                                            in the filename will be classified as threats. Other files will be
+                                            classified as safe.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-4">
+                            <div class="dash-card">
+                                <div class="dash-card-header">
+                                    <div class="dash-card-title">
+                                        <span>📊</span> Quick Status
+                                    </div>
+                                </div>
+                                <div class="dash-card-body">
+                                    <div class="status-display safe" id="quickStatus">
+                                        <div class="status-icon">✓</div>
+                                        <div class="status-title">System Ready</div>
+                                        <div class="status-message">Upload media to begin analysis</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="dash-card" style="margin-top: 1.5rem;">
+                                <div class="dash-card-header">
+                                    <div class="dash-card-title">
+                                        <span>📈</span> Session Stats
+                                    </div>
+                                </div>
+                                <div class="dash-card-body">
+                                    <div style="display: grid; gap: 1rem;">
+                                        <div style="display: flex; justify-content: space-between;">
+                                            <span style="color: var(--color-text-secondary);">Files Analyzed</span>
+                                            <span id="statFilesAnalyzed" style="font-weight: 600;">0</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between;">
+                                            <span style="color: var(--color-text-secondary);">Threats Detected</span>
+                                            <span id="statThreats"
+                                                style="font-weight: 600; color: var(--color-alert);">0</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between;">
+                                            <span style="color: var(--color-text-secondary);">Alerts Generated</span>
+                                            <span id="statAlerts"
+                                                style="font-weight: 600; color: var(--color-warning);">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Panel -->
+                <div class="panel" id="panel-analysis" style="display: none;">
+                    <div class="dashboard-grid">
+                        <div class="col-6">
+                            <div class="dash-card">
+                                <div class="dash-card-header">
+                                    <div class="dash-card-title">
+                                        <span>👁️</span> Video Analysis Result
+                                    </div>
+                                    <span class="status-badge status-safe" id="videoStatus">Pending</span>
+                                </div>
+                                <div class="dash-card-body">
+                                    <div class="analysis-panel">
+                                        <div class="analysis-header">
+                                            <span class="analysis-title">
+                                                <span>🎯</span> Object Detection
+                                            </span>
+                                        </div>
+                                        <div class="analysis-value" id="objectScore">--</div>
+                                        <div class="analysis-bar">
+                                            <div class="analysis-bar-fill safe" id="objectBar" style="width: 0%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="analysis-panel">
+                                        <div class="analysis-header">
+                                            <span class="analysis-title">
+                                                <span>🏃</span> Action Recognition
+                                            </span>
+                                        </div>
+                                        <div class="analysis-value" id="actionScore">--</div>
+                                        <div class="analysis-bar">
+                                            <div class="analysis-bar-fill safe" id="actionBar" style="width: 0%;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="dash-card">
+                                <div class="dash-card-header">
+                                    <div class="dash-card-title">
+                                        <span>🔊</span> Audio Distress Detection Result
+                                    </div>
+                                    <span class="status-badge status-safe" id="audioStatus">Pending</span>
+                                </div>
+                                <div class="dash-card-body">
+                                    <div class="analysis-panel">
+                                        <div class="analysis-header">
+                                            <span class="analysis-title">
+                                                <span>🎤</span> Distress Pattern
+                                            </span>
+                                        </div>
+                                        <div class="analysis-value" id="distressScore">--</div>
+                                        <div class="analysis-bar">
+                                            <div class="analysis-bar-fill safe" id="distressBar" style="width: 0%;">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="analysis-panel">
+                                        <div class="analysis-header">
+                                            <span class="analysis-title">
+                                                <span>📢</span> Keyword Detection
+                                            </span>
+                                        </div>
+                                        <div class="analysis-value" id="keywordScore">--</div>
+                                        <div class="analysis-bar">
+                                            <div class="analysis-bar-fill safe" id="keywordBar" style="width: 0%;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="dash-card">
+                                <div class="dash-card-header">
+                                    <div class="dash-card-title">
+                                        <span>⚡</span> Threat Classification (Multi-Modal Validation)
+                                    </div>
+                                </div>
+                                <div class="dash-card-body">
+                                    <div class="status-display safe" id="threatStatus">
+                                        <div class="status-icon">✓</div>
+                                        <div class="status-title">No Threat Detected</div>
+                                        <div class="status-message">Environment appears safe (Prototype)</div>
+                                    </div>
+
+                                    <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 1.5rem;">
+                                        <div style="text-align: center;">
+                                            <div
+                                                style="font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: 0.25rem;">
+                                                Confidence Score</div>
+                                            <div style="font-size: 1.5rem; font-weight: 700; font-family: var(--font-mono);"
+                                                id="confidenceScore">--</div>
+                                        </div>
+                                        <div style="text-align: center;">
+                                            <div
+                                                style="font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: 0.25rem;">
+                                                Classification</div>
+                                            <div style="font-size: 1.5rem; font-weight: 700;" id="classificationLabel">
+                                                --</div>
+                                        </div>
+                                        <div style="text-align: center;">
+                                            <div
+                                                style="font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: 0.25rem;">
+                                                Alert Status</div>
+                                            <div style="font-size: 1.5rem; font-weight: 700;" id="alertStatusLabel">--
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Camera Panel -->
+                <div class="panel" id="panel-camera" style="display: none;">
+                    <div class="dashboard-grid">
+                        <div class="col-8">
+                            <div class="dash-card">
+                                <div class="dash-card-header">
+                                    <div class="dash-card-title">
+                                        <span>📹</span> Live Camera Feed (Simulation)
+                                    </div>
+                                    <div class="flex gap-4">
+                                        <button class="btn btn-sm btn-secondary" id="toggleCamera">Start
+                                            Simulation</button>
+                                    </div>
+                                </div>
+                                <div class="dash-card-body">
+                                    <div class="camera-feed" id="cameraFeed">
+                                        <div class="camera-placeholder" id="cameraPlaceholder">
+                                            <div class="camera-placeholder-icon">📹</div>
+                                            <p>Camera feed simulation</p>
+                                            <p style="font-size: 0.75rem;">Click "Start Simulation" to begin</p>
+                                        </div>
+                                        <video id="cameraVideo" autoplay muted style="display: none;"></video>
+                                        <div class="camera-overlay" id="cameraOverlay" style="display: none;">
+                                            <div class="camera-rec">
+                                                <span class="camera-rec-dot"></span>
+                                                REC (DEMO)
+                                            </div>
+                                            <div class="camera-timestamp" id="cameraTimestamp">--:--:--</div>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        style="margin-top: 1rem; padding: 1rem; background: var(--color-warning-bg); border: 1px solid var(--color-warning-border); border-radius: var(--radius-lg);">
+                                        <p style="font-size: 0.75rem; color: var(--color-warning); text-align: center;">
+                                            ⚠️ This is a <strong>simulation</strong>. Webcam access is used only for
+                                            demonstration.
+                                            No data is transmitted or stored. Real deployment requires proper
+                                            surveillance equipment.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-4">
+                            <div class="dash-card">
+                                <div class="dash-card-header">
+                                    <div class="dash-card-title">
+                                        <span>🔍</span> Live Analysis
+                                    </div>
+                                </div>
+                                <div class="dash-card-body">
+                                    <div class="status-display safe" id="liveStatus">
+                                        <div class="status-icon">✓</div>
+                                        <div class="status-title">Monitoring</div>
+                                        <div class="status-message">No threats detected</div>
+                                    </div>
+
+                                    <div style="margin-top: 1rem;">
+                                        <button class="btn btn-alert" id="simulateThreat" style="width: 100%;">
+                                            🚨 Simulate Threat Detection
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts Panel -->
+                <div class="panel" id="panel-alerts" style="display: none;">
+                    <div class="dashboard-grid">
+                        <div class="col-12">
+                            <div class="dash-card">
+                                <div class="dash-card-header">
+                                    <div class="dash-card-title">
+                                        <span>🚨</span> Alert Generation Module (Demo)
+                                    </div>
+                                    <button class="btn btn-sm btn-secondary" id="clearAlerts">Clear All</button>
+                                </div>
+                                <div class="dash-card-body">
+                                    <div id="alertsContainer">
+                                        <div class="empty-state">
+                                            <div class="empty-state-icon">🔔</div>
+                                            <div class="empty-state-title">No Alerts</div>
+                                            <div class="empty-state-text">Alerts will appear here when threats are
+                                                detected</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Evidence Panel -->
+                <div class="panel" id="panel-evidence" style="display: none;">
+                    <div class="dashboard-grid">
+                        <div class="col-12">
+                            <div class="dash-card">
+                                <div class="dash-card-header">
+                                    <div class="dash-card-title">
+                                        <span>📁</span> Evidence Management (Prototype)
+                                    </div>
+                                    <span class="status-badge status-warning">Auto-Generated</span>
+                                </div>
+                                <div class="dash-card-body">
+                                    <div class="evidence-grid" id="evidenceContainer">
+                                        <div class="empty-state" style="grid-column: span 4;">
+                                            <div class="empty-state-icon">📂</div>
+                                            <div class="empty-state-title">No Evidence Captured</div>
+                                            <div class="empty-state-text">Evidence will be automatically generated when
+                                                threats are detected</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+
+</html>

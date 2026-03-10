@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incidents — DeepSafe</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <a href="/" class="sidebar-brand"
+                style="text-decoration: none; color: inherit; display: flex; align-items: center; cursor: pointer;">
+                <div class="logo">🛡️</div>
+                <div>
+                    <h1>DeepSafe</h1><small>AI-Powered Protection</small>
+                </div>
+            </a>
+            <nav class="sidebar-nav">
+                <div class="nav-section">Main</div>
+                <a href="/" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+                <a href="/live" class="nav-link"><span class="icon">📹</span> Live Monitor</a>
+                <a href="/incidents" class="nav-link active">
+                    <span class="icon">📋</span> Incidents
+                </a>
+                <a href="/upload" class="nav-link">
+                    <span class="icon">📁</span> Upload Media
+                </a>
+                <div class="nav-section">Management</div>
+                <a href="/police" class="nav-link"><span class="icon">🚔</span> Police Dashboard</a>
+                <a href="/settings" class="nav-link"><span class="icon">⚙️</span> Settings</a>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h2>Incident History</h2>
+                    <p class="subtitle">All recorded safety incidents</p>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center;">
+                    <select class="form-control" id="filterStatus" onchange="loadIncidents()" style="width:auto;">
+                        <option value="">All Status</option>
+                        <option value="ACTIVE">Active</option>
+                        <option value="RESOLVED">Resolved</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Level</th>
+                                <th>Score</th>
+                                <th>Type</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Alerts</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incidentsTable">
+                            <tr>
+                                <td colspan="8">
+                                    <div class="spinner" style="margin:20px auto;"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
+                    <span id="showingInfo" style="font-size:13px;color:var(--text-muted);"></span>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-outline btn-sm" id="prevBtn" onclick="prevPage()" disabled>←
+                            Previous</button>
+                        <button class="btn btn-outline btn-sm" id="nextBtn" onclick="nextPage()">Next →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detail Modal -->
+            <div id="detailModal"
+                style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;display:none;align-items:center;justify-content:center;">
+                <div class="card" style="max-width:600px;width:90%;max-height:80vh;overflow-y:auto;">
+                    <div class="card-header">
+                        <span class="card-title">Incident Details</span>
+                        <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+                    </div>
+                    <div id="detailContent"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toasts"></div>
+
+    <script>
+        let page = 0;
+        const limit = 20;
+
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toasts');
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.textContent = msg;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 4000);
+        }
+
+        async function loadIncidents() {
+            const status = document.getElementById('filterStatus').value;
+            const url = `/api/incidents?limit=${limit}&offset=${page * limit}` + (status ? `&status=${status}` : '');
+
+            try {
+                const res = await fetch(url);
+                const d = await res.json();
+                const tbody = document.getElementById('incidentsTable');
+
+                if (!d.incidents || d.incidents.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="icon">📋</div><h3>No incidents found</h3></div></td></tr>';
+                } else {
+                    tbody.innerHTML = d.incidents.map(i => {
+                        const lvl = i.threat_level || 'SAFE';
+                        const ts = new Date(i.timestamp).toLocaleString();
+                        const loc = i.location;
+                        const locStr = loc && loc.lat ? `${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}` : (loc && loc.name ? loc.name : '—');
+                        const alerts = [];
+                        if (i.email_sent) alerts.push('📧');
+                        if (i.sms_sent) alerts.push('📱');
+                        return `<tr>
+                    <td>${ts}</td>
+                    <td><span class="badge badge-${lvl.toLowerCase()}">${lvl}</span></td>
+                    <td>${(i.confidence * 100).toFixed(0)}%</td>
+                    <td>${i.threat_type || '—'}</td>
+                    <td style="font-size:12px;">${locStr}</td>
+                    <td><span class="badge badge-${i.status === 'RESOLVED' ? 'resolved' : 'active'}">${i.status}</span></td>
+                    <td>${alerts.join(' ') || '—'}</td>
+                    <td>
+                        <button class="btn btn-outline btn-sm" onclick="viewDetail('${i.id}')">View</button>
+                        ${i.status !== 'RESOLVED' ? `<button class="btn btn-success btn-sm" onclick="resolveIncident('${i.id}')">Resolve</button>` : ''}
+                        <button class="btn btn-danger btn-sm" onclick="deleteIncident('${i.id}')" style="background-color: #dc3545; color: white;">Delete</button>
+                    </td>
+                </tr>`;
+                    }).join('');
+                }
+
+                const showing = d.incidents ? d.incidents.length : 0;
+                document.getElementById('showingInfo').textContent = `Showing ${page * limit + 1}–${page * limit + showing} of ${d.total}`;
+                document.getElementById('prevBtn').disabled = page === 0;
+                document.getElementById('nextBtn').disabled = (page + 1) * limit >= d.total;
+            } catch (e) { console.error(e); }
+        }
+
+        function prevPage() { if (page > 0) { page--; loadIncidents(); } }
+        function nextPage() { page++; loadIncidents(); }
+
+        async function viewDetail(id) {
+            try {
+                const res = await fetch(`/api/incidents/${id}`);
+                const inc = await res.json();
+                const modal = document.getElementById('detailModal');
+                const content = document.getElementById('detailContent');
+
+                const det = inc.detection || {};
+                const loc = inc.location || {};
+                const mapsUrl = loc.lat ? `https://maps.google.com/maps?q=${loc.lat},${loc.lng}` : '#';
+
+                content.innerHTML = `
+            <div class="detection-panel" style="margin-top:12px;">
+                <div class="detection-item"><div class="label">Timestamp</div><div class="value">${new Date(inc.timestamp).toLocaleString()}</div></div>
+                <div class="detection-item"><div class="label">Threat Level</div><div class="value"><span class="badge badge-${(inc.threat_level || 'safe').toLowerCase()}">${inc.threat_level}</span> (${(inc.confidence * 100).toFixed(0)}%)</div></div>
+                <div class="detection-item"><div class="label">Type</div><div class="value">${inc.threat_type || '—'}</div></div>
+                <div class="detection-item"><div class="label">Description</div><div class="value">${inc.description || '—'}</div></div>
+                <div class="detection-item"><div class="label">Video Score</div><div class="value">${((det.video_confidence || 0) * 100).toFixed(0)}%</div></div>
+                <div class="detection-item"><div class="label">Audio Score</div><div class="value">${((det.audio_confidence || 0) * 100).toFixed(0)}%</div></div>
+                <div class="detection-item"><div class="label">Action</div><div class="value">${det.action || '—'}</div></div>
+                <div class="detection-item"><div class="label">Location</div><div class="value"><a href="${mapsUrl}" target="_blank">${loc.lat ? loc.lat.toFixed(5) + ', ' + loc.lng.toFixed(5) : '—'}</a></div></div>
+                <div class="detection-item"><div class="label">Alerts Sent</div><div class="value">${inc.email_sent ? '📧 Email' : ''} ${inc.sms_sent ? '📱 SMS' : ''} ${!inc.email_sent && !inc.sms_sent ? '—' : ''}</div></div>
+                ${inc.image_path ? `<div style="margin-top:12px;"><img src="${inc.image_path}" style="width:100%;border-radius:8px;"></div>` : ''}
+                ${inc.evidence && inc.evidence.length ? `<div class="detection-item"><div class="label">Evidence Files</div><div class="value">${inc.evidence.length} file(s)</div></div>` : ''}
+            </div>
+        `;
+
+                modal.style.display = 'flex';
+            } catch (e) { showToast('Failed to load details', 'error'); }
+        }
+
+        function closeModal() { document.getElementById('detailModal').style.display = 'none'; }
+
+        async function resolveIncident(id) {
+            if (!confirm('Mark this incident as resolved?')) return;
+            try {
+                const res = await fetch(`/api/incidents/${id}/resolve`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ notes: 'Resolved from dashboard' })
+                });
+                if (!res.ok) throw new Error('Failed to resolve');
+                showToast('Incident resolved');
+                loadIncidents();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function deleteIncident(id) {
+            if (!confirm('Are you sure you want to permanently delete this incident and its evidence?')) return;
+            try {
+                const res = await fetch(`/api/incidents/${id}`, { method: 'DELETE' });
+                if (!res.ok) throw new Error('Failed to delete incident');
+                showToast('Incident deleted permanently');
+                loadIncidents();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        document.getElementById('detailModal').addEventListener('click', (e) => {
+            if (e.target.id === 'detailModal') closeModal();
+        });
+
+        loadIncidents();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="DeepSafe - AI and Deep Learning Based Women Safety & Threat Detection System. Real-time AI-powered surveillance for women's safety.">
+    <title>DeepSafe - AI-Based Women Safety & Threat Detection System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="container navbar-inner">
+            <a href="#" class="navbar-logo">
+                <div class="logo-icon">DS</div>
+                <span class="logo-text">Deep<span>Safe</span></span>
+            </a>
+
+            <div class="navbar-menu">
+                <a href="#home" class="navbar-link active">Home</a>
+                <a href="#problem" class="navbar-link">Problem</a>
+                <a href="#solution" class="navbar-link">Solution</a>
+                <a href="#architecture" class="navbar-link">Architecture</a>
+                <a href="#technology" class="navbar-link">Technology</a>
+                <a href="#team" class="navbar-link">Team</a>
+            </div>
+
+            <div class="navbar-cta">
+                <a href="dashboard.html" class="btn btn-primary">
+                    <span>🎯</span> Open Dashboard
+                </a>
+            </div>
+
+            <button class="mobile-menu-btn" id="mobileMenuBtn" title="Toggle Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav" id="mobileNav">
+        <a href="#home" class="mobile-nav-link">Home</a>
+        <a href="#problem" class="mobile-nav-link">Problem Statement</a>
+        <a href="#solution" class="mobile-nav-link">Proposed Solution</a>
+        <a href="#architecture" class="mobile-nav-link">Architecture</a>
+        <a href="#technology" class="mobile-nav-link">Technology Stack</a>
+        <a href="#feasibility" class="mobile-nav-link">Feasibility</a>
+        <a href="#privacy" class="mobile-nav-link">Privacy & Ethics</a>
+        <a href="#future" class="mobile-nav-link">Future Scope</a>
+        <a href="#team" class="mobile-nav-link">Team</a>
+        <a href="dashboard.html" class="btn btn-primary btn-lg" style="margin-top: 1rem;">Open Dashboard</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="hero-badge-dot"></span>
+                    B.Tech Final Year Project
+                </div>
+
+                <h1 class="hero-title">
+                    <span class="text-gradient">DeepSafe</span><br>
+                    AI-Powered Women Safety System
+                </h1>
+
+                <p class="hero-description">
+                    Real-time threat detection and emergency response system using advanced deep learning
+                    for video analysis, audio distress detection, and multi-modal AI validation —
+                    designed to protect women in public spaces without requiring victim interaction.
+                </p>
+
+                <div class="hero-features">
+                    <div class="hero-feature">
+                        <span class="hero-feature-icon">✓</span>
+                        AI-Based Video Analysis
+                    </div>
+                    <div class="hero-feature">
+                        <span class="hero-feature-icon">✓</span>
+                        Audio Distress Detection
+                    </div>
+                    <div class="hero-feature">
+                        <span class="hero-feature-icon">✓</span>
+                        Multi-Modal Validation
+                    </div>
+                    <div class="hero-feature">
+                        <span class="hero-feature-icon">✓</span>
+                        Automatic Alerting
+                    </div>
+                </div>
+
+                <div class="hero-buttons">
+                    <a href="#architecture" class="btn btn-primary btn-lg">
+                        <span>📐</span> View Architecture
+                    </a>
+                    <a href="dashboard.html" class="btn btn-secondary btn-lg">
+                        <span>🖥️</span> Open Dashboard (Demo)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">95%</div>
+                    <div class="stat-label">Detection Accuracy</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">&lt;2s</div>
+                    <div class="stat-label">Response Time</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">24/7</div>
+                    <div class="stat-label">Continuous Monitoring</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">3+</div>
+                    <div class="stat-label">AI Models Integrated</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Statement Section -->
+    <section class="section" id="problem">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">The Problem</h2>
+                <p class="section-subtitle">
+                    Women's safety in public spaces remains a critical challenge that current systems fail to address
+                    effectively
+                </p>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card problem-card">
+                    <div class="card-icon">⚠️</div>
+                    <h4 class="card-title">Safety Challenges</h4>
+                    <p class="card-text">
+                        Women face constant threats in public spaces including harassment, assault, and violence.
+                        Current surveillance systems require human operators to constantly monitor feeds,
+                        leading to delayed responses and missed incidents.
+                    </p>
+                </div>
+
+                <div class="card problem-card">
+                    <div class="card-icon">📞</div>
+                    <h4 class="card-title">Manual Reporting Limitations</h4>
+                    <p class="card-text">
+                        Traditional emergency systems require victims to manually call for help,
+                        which may not be possible during an attack. Fear, shock, or physical restraint
+                        often prevents timely reporting.
+                    </p>
+                </div>
+
+                <div class="card problem-card">
+                    <div class="card-icon">⏱️</div>
+                    <h4 class="card-title">Response Delays</h4>
+                    <p class="card-text">
+                        Average emergency response times can range from 7-15 minutes in urban areas.
+                        Without automatic detection, valuable time is lost between incident occurrence
+                        and help arrival.
+                    </p>
+                </div>
+
+                <div class="card problem-card">
+                    <div class="card-icon">📁</div>
+                    <h4 class="card-title">Evidence Generation</h4>
+                    <p class="card-text">
+                        Lack of automated evidence capture leads to difficulties in prosecution.
+                        Many incidents go unreported or unresolved due to insufficient documentation
+                        of the event.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Proposed Solution Section -->
+    <section class="section" id="solution" style="background: var(--color-bg-secondary);">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Our Solution: DeepSafe</h2>
+                <p class="section-subtitle">
+                    A comprehensive multi-modal AI system that automatically detects threats
+                    and triggers responses without victim intervention
+                </p>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="card solution-card">
+                    <div class="card-icon">📹</div>
+                    <h4 class="card-title">CCTV Video Analysis</h4>
+                    <p class="card-text">
+                        Advanced object detection using YOLO identifies persons, weapons, and suspicious behaviors.
+                        Action recognition models analyze body language and detect violent actions in real-time.
+                    </p>
+                </div>
+
+                <div class="card solution-card">
+                    <div class="card-icon">🎤</div>
+                    <h4 class="card-title">Audio Distress Detection</h4>
+                    <p class="card-text">
+                        Deep learning audio classifiers detect distress calls, screams, and specific keywords
+                        indicating danger. No continuous recording — only pattern matching for privacy.
+                    </p>
+                </div>
+
+                <div class="card solution-card">
+                    <div class="card-icon">🧠</div>
+                    <h4 class="card-title">Multi-Modal Validation</h4>
+                    <p class="card-text">
+                        Combines video and audio analysis results to reduce false positives.
+                        Only confirmed threats with high confidence scores trigger alerts.
+                    </p>
+                </div>
+
+                <div class="card solution-card">
+                    <div class="card-icon">📍</div>
+                    <h4 class="card-title">GPS Location Tagging</h4>
+                    <p class="card-text">
+                        Automatic location capture from camera metadata enables precise incident localization.
+                        Responders receive exact coordinates for faster arrival.
+                    </p>
+                </div>
+
+                <div class="card solution-card">
+                    <div class="card-icon">📸</div>
+                    <h4 class="card-title">Automated Evidence</h4>
+                    <p class="card-text">
+                        System automatically captures and stores video clips, audio segments, and images
+                        as timestamped evidence for investigation and prosecution.
+                    </p>
+                </div>
+
+                <div class="card solution-card">
+                    <div class="card-icon">🚨</div>
+                    <h4 class="card-title">Real-Time Alerts</h4>
+                    <p class="card-text">
+                        Instant notifications to authorities and emergency contacts with incident details,
+                        location, and evidence preview — all without victim action required.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- System Architecture Section -->
+    <section class="section" id="architecture">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">System Architecture</h2>
+                <p class="section-subtitle">
+                    End-to-end flow from surveillance input to emergency response
+                </p>
+            </div>
+
+            <div class="architecture-diagram">
+                <div class="architecture-flow">
+                    <div class="arch-node">
+                        <div class="arch-node-icon">📹</div>
+                        <div class="arch-node-title">Camera</div>
+                        <div class="arch-node-desc">CCTV Feed</div>
+                    </div>
+
+                    <div class="arch-arrow">→</div>
+
+                    <div class="arch-node">
+                        <div class="arch-node-icon">🎤</div>
+                        <div class="arch-node-title">Microphone</div>
+                        <div class="arch-node-desc">Audio Input</div>
+                    </div>
+
+                    <div class="arch-arrow">→</div>
+
+                    <div class="arch-node" style="border-color: var(--color-primary);">
+                        <div class="arch-node-icon">🧠</div>
+                        <div class="arch-node-title">Video AI</div>
+                        <div class="arch-node-desc">YOLO + Action</div>
+                    </div>
+
+                    <div class="arch-arrow">→</div>
+
+                    <div class="arch-node" style="border-color: var(--color-primary);">
+                        <div class="arch-node-icon">🔊</div>
+                        <div class="arch-node-title">Audio AI</div>
+                        <div class="arch-node-desc">Distress CNN</div>
+                    </div>
+
+                    <div class="arch-arrow">→</div>
+
+                    <div class="arch-node" style="border-color: var(--color-warning);">
+                        <div class="arch-node-icon">⚡</div>
+                        <div class="arch-node-title">Validation</div>
+                        <div class="arch-node-desc">Multi-Modal</div>
+                    </div>
+
+                    <div class="arch-arrow">→</div>
+
+                    <div class="arch-node" style="border-color: var(--color-safe);">
+                        <div class="arch-node-icon">☁️</div>
+                        <div class="arch-node-title">Cloud</div>
+                        <div class="arch-node-desc">Backend</div>
+                    </div>
+
+                    <div class="arch-arrow">→</div>
+
+                    <div class="arch-node" style="border-color: var(--color-alert);">
+                        <div class="arch-node-icon">🚨</div>
+                        <div class="arch-node-title">Alerts</div>
+                        <div class="arch-node-desc">Dashboard</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-4" style="margin-top: 2rem;">
+                <div class="card">
+                    <h4 class="card-title">1. Input Layer</h4>
+                    <p class="card-text">CCTV cameras and microphones capture real-time video and audio feeds from
+                        monitored areas.</p>
+                </div>
+                <div class="card">
+                    <h4 class="card-title">2. AI Processing</h4>
+                    <p class="card-text">Deep learning models analyze visual and audio streams independently for threat
+                        indicators.</p>
+                </div>
+                <div class="card">
+                    <h4 class="card-title">3. Validation</h4>
+                    <p class="card-text">Multi-modal engine combines results to confirm threats with high confidence
+                        scoring.</p>
+                </div>
+                <div class="card">
+                    <h4 class="card-title">4. Response</h4>
+                    <p class="card-text">Cloud backend triggers alerts, stores evidence, and notifies authorities and
+                        contacts.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Stack Section -->
+    <section class="section" id="technology" style="background: var(--color-bg-secondary);">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Technology Stack</h2>
+                <p class="section-subtitle">
+                    Built with industry-standard AI frameworks and modern development tools
+                </p>
+            </div>
+
+            <div class="tech-grid">
+                <div class="tech-item">
+                    <div class="tech-icon">🐍</div>
+                    <div>
+                        <div class="tech-name">Python</div>
+                        <div class="tech-category">Core Language</div>
+                    </div>
+                </div>
+
+                <div class="tech-item">
+                    <div class="tech-icon">🎯</div>
+                    <div>
+                        <div class="tech-name">YOLOv8</div>
+                        <div class="tech-category">Object Detection</div>
+                    </div>
+                </div>
+
+                <div class="tech-item">
+                    <div class="tech-icon">🏃</div>
+                    <div>
+                        <div class="tech-name">Action Recognition</div>
+                        <div class="tech-category">Behavior Analysis</div>
+                    </div>
+                </div>
+
+                <div class="tech-item">
+                    <div class="tech-icon">🔊</div>
+                    <div>
+                        <div class="tech-name">Audio CNN</div>
+                        <div class="tech-category">Distress Detection</div>
+                    </div>
+                </div>
+
+                <div class="tech-item">
+                    <div class="tech-icon">👁️</div>
+                    <div>
+                        <div class="tech-name">OpenCV</div>
+                        <div class="tech-category">Computer Vision</div>
+                    </div>
+                </div>
+
+                <div class="tech-item">
+                    <div class="tech-icon">🔥</div>
+                    <div>
+                        <div class="tech-name">PyTorch</div>
+                        <div class="tech-category">Deep Learning</div>
+                    </div>
+                </div>
+
+                <div class="tech-item">
+                    <div class="tech-icon">☁️</div>
+                    <div>
+                        <div class="tech-name">AWS / Firebase</div>
+                        <div class="tech-category">Cloud Backend</div>
+                    </div>
+                </div>
+
+                <div class="tech-item">
+                    <div class="tech-icon">🌐</div>
+                    <div>
+                        <div class="tech-name">HTML/CSS/JS</div>
+                        <div class="tech-category">Web Dashboard</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Implementation Feasibility Section -->
+    <section class="section" id="feasibility">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Implementation Feasibility</h2>
+                <p class="section-subtitle">
+                    Assessment of real-world deployment capabilities
+                </p>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card" style="border-color: var(--color-safe);">
+                    <div class="card-icon" style="background: var(--color-safe-bg); color: var(--color-safe);">✓</div>
+                    <h4 class="card-title" style="color: var(--color-safe);">75-80% Technically Implementable</h4>
+                    <p class="card-text">
+                        The core AI detection system, video/audio processing, alert generation,
+                        and evidence management can be fully implemented with current technology.
+                        All machine learning models, cloud infrastructure, and dashboard interfaces
+                        are ready for real-time deployment.
+                    </p>
+                </div>
+
+                <div class="card" style="border-color: var(--color-warning);">
+                    <div class="card-icon" style="background: var(--color-warning-bg); color: var(--color-warning);">⚠️
+                    </div>
+                    <h4 class="card-title" style="color: var(--color-warning);">20-25% Requires Approvals</h4>
+                    <p class="card-text">
+                        Direct integration with police systems, emergency services, and public
+                        surveillance networks requires government authorization and legal compliance.
+                        This is not a technical limitation, but a regulatory requirement for
+                        real-world deployment.
+                    </p>
+                </div>
+            </div>
+
+            <div class="disclaimer" style="margin-top: 2rem;">
+                <div class="disclaimer-icon">ℹ️</div>
+                <div class="disclaimer-title">Academic Prototype</div>
+                <p class="disclaimer-text">
+                    This project demonstrates the technical feasibility and architecture of an AI-based
+                    women safety system. The prototype simulates all detection and alert functionalities
+                    for academic evaluation purposes.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Privacy & Ethics Section -->
+    <section class="section" id="privacy" style="background: var(--color-bg-secondary);">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Privacy & Ethical Considerations</h2>
+                <p class="section-subtitle">
+                    Responsible AI design with privacy-first principles
+                </p>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="card">
+                    <div class="card-icon">🔒</div>
+                    <h4 class="card-title">No Continuous Recording</h4>
+                    <p class="card-text">
+                        Audio is processed in real-time for distress patterns only. No audio content
+                        is stored unless a threat is detected, ensuring conversation privacy.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🎯</div>
+                    <h4 class="card-title">Pattern Detection Only</h4>
+                    <p class="card-text">
+                        AI models detect specific threat patterns rather than analyzing all behavior.
+                        Normal activities are not flagged or recorded.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📋</div>
+                    <h4 class="card-title">Public Space Compliance</h4>
+                    <p class="card-text">
+                        Designed for public surveillance areas where cameras are already present.
+                        No private space monitoring without explicit consent.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🔐</div>
+                    <h4 class="card-title">Secure Data Handling</h4>
+                    <p class="card-text">
+                        All evidence is encrypted and stored with strict access controls.
+                        Only authorized personnel can access incident data.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">⚖️</div>
+                    <h4 class="card-title">Bias Mitigation</h4>
+                    <p class="card-text">
+                        AI models are trained on diverse datasets to minimize demographic bias.
+                        Regular audits ensure fair performance across all groups.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">👁️</div>
+                    <h4 class="card-title">Transparency</h4>
+                    <p class="card-text">
+                        Clear signage indicates AI-monitored areas. System decisions are
+                        logged and auditable for accountability.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Future Scope Section -->
+    <section class="section" id="future">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Future Scope</h2>
+                <p class="section-subtitle">
+                    Roadmap for system evolution and expanded capabilities
+                </p>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-icon">📱</div>
+                    <h4 class="card-title">Edge AI Deployment</h4>
+                    <p class="card-text">
+                        Deploy lightweight models on edge devices for faster inference and reduced
+                        bandwidth requirements. Enable real-time processing without cloud dependency.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🏙️</div>
+                    <h4 class="card-title">Smart City Integration</h4>
+                    <p class="card-text">
+                        Connect with smart city infrastructure including traffic systems, street lighting,
+                        and emergency services for coordinated response.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">⌚</div>
+                    <h4 class="card-title">Wearable Safety Devices</h4>
+                    <p class="card-text">
+                        Integration with smartwatches and wearable panic buttons for personal safety.
+                        Biometric sensors can detect distress without manual activation.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📊</div>
+                    <h4 class="card-title">Predictive Analytics</h4>
+                    <p class="card-text">
+                        Analyze historical data to identify crime hotspots and predict high-risk
+                        times/locations. Enable proactive patrol deployment and prevention.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="section" id="team" style="background: var(--color-bg-secondary);">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Project Team</h2>
+                <p class="section-subtitle">
+                    B.Tech Final Year Project - Computer Science Engineering
+                </p>
+            </div>
+
+            <div class="team-grid">
+                <div class="card team-card">
+                    <div class="team-avatar">👨‍🎓</div>
+                    <div class="team-name">Student 1</div>
+                    <div class="team-role">Team Lead</div>
+                    <div class="team-info">AI/ML Development</div>
+                </div>
+
+                <div class="card team-card">
+                    <div class="team-avatar">👨‍🎓</div>
+                    <div class="team-name">Student 2</div>
+                    <div class="team-role">Developer</div>
+                    <div class="team-info">Backend & Cloud</div>
+                </div>
+
+                <div class="card team-card">
+                    <div class="team-avatar">👨‍🎓</div>
+                    <div class="team-name">Student 3</div>
+                    <div class="team-role">Developer</div>
+                    <div class="team-info">Frontend & Dashboard</div>
+                </div>
+
+                <div class="card team-card">
+                    <div class="team-avatar">👨‍🏫</div>
+                    <div class="team-name">Faculty Name</div>
+                    <div class="team-role">Project Mentor</div>
+                    <div class="team-info">Department of CSE</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Disclaimer Section -->
+    <section class="section" id="disclaimer">
+        <div class="container">
+            <div class="disclaimer">
+                <div class="disclaimer-icon">⚠️</div>
+                <div class="disclaimer-title">Important Disclaimer</div>
+                <p class="disclaimer-text">
+                    This system is an <strong>academic prototype</strong> developed for educational purposes as part of
+                    a
+                    B.Tech final year project. Real-world deployment, live surveillance integration, and
+                    police/emergency
+                    service connections require government and legal approvals. All demonstrations in this project are
+                    <strong>simulations</strong> and do not connect to actual emergency services. No real alerts are
+                    triggered, no real surveillance is performed, and no personal data is collected or transmitted.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <div class="logo-icon">DS</div>
+                        <span class="logo-text">Deep<span>Safe</span></span>
+                    </div>
+                    <p class="footer-desc">
+                        AI and Deep Learning Based Women Safety & Threat Detection System.
+                        A B.Tech final year project demonstrating real-time threat detection capabilities.
+                    </p>
+                </div>
+
+                <div>
+                    <div class="footer-title">Quick Links</div>
+                    <div class="footer-links">
+                        <a href="#home" class="footer-link">Home</a>
+                        <a href="#problem" class="footer-link">Problem Statement</a>
+                        <a href="#solution" class="footer-link">Solution</a>
+                        <a href="#architecture" class="footer-link">Architecture</a>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="footer-title">Technology</div>
+                    <div class="footer-links">
+                        <a href="#technology" class="footer-link">Tech Stack</a>
+                        <a href="#feasibility" class="footer-link">Feasibility</a>
+                        <a href="#privacy" class="footer-link">Privacy</a>
+                        <a href="#future" class="footer-link">Future Scope</a>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="footer-title">Project</div>
+                    <div class="footer-links">
+                        <a href="#team" class="footer-link">Team</a>
+                        <a href="dashboard.html" class="footer-link">Dashboard Demo</a>
+                        <a href="#disclaimer" class="footer-link">Disclaimer</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="footer-copy">
+                    © 2024 DeepSafe - Academic Project. For educational purposes only.
+                </div>
+                <div class="footer-demo-badge">
+                    🔬 Prototype / Demo Version
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Monitor — DeepSafe</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <a href="/" class="sidebar-brand"
+                style="text-decoration: none; color: inherit; display: flex; align-items: center; cursor: pointer;">
+                <div class="logo">🛡️</div>
+                <div>
+                    <h1>DeepSafe</h1><small>AI-Powered Protection</small>
+                </div>
+            </a>
+            <nav class="sidebar-nav">
+                <div class="nav-section">Main</div>
+                <a href="/" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+                <a href="/live" class="nav-link active"><span class="icon">📹</span> Live Monitor</a>
+                <a href="/incidents" class="nav-link"><span class="icon">📋</span> Incidents</a>
+                <a href="/upload" class="nav-link"><span class="icon">📁</span> Upload Media</a>
+                <div class="nav-section">Management</div>
+                <a href="/police" class="nav-link"><span class="icon">🚔</span> Police Dashboard</a>
+                <a href="/settings" class="nav-link"><span class="icon">⚙️</span> Settings</a>
+                <div class="nav-section">Account</div>
+                <a href="#" class="nav-link" onclick="logout()"><span class="icon">🚪</span> Logout</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h2>Live Monitor</h2>
+                    <p class="subtitle">Real-time AI detection • Video + Audio + Gesture</p>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center;">
+                    <select id="camSource" class="form-control" style="width:130px;" onchange="toggleCamSource()">
+                        <option value="webcam">Webcam</option>
+                        <option value="ipcam">IP Camera</option>
+                    </select>
+                    <input type="text" id="ipCamUrl" class="form-control" placeholder="http://192.168.1.5:8080/video"
+                        style="display:none; width:220px;">
+                    <button class="btn btn-primary" id="startBtn" onclick="startStream()">▶ Start Detection</button>
+                    <button class="btn btn-outline" id="stopBtn" onclick="stopStream()" disabled>⏹ Stop</button>
+                    <button class="btn btn-outline" id="audioBtn" onclick="toggleAudio()">🎙️ Start Audio</button>
+                </div>
+            </div>
+
+            <div class="live-grid">
+                <!-- Video Feed -->
+                <div>
+                    <div class="video-container" id="videoContainer">
+                        <canvas id="videoCanvas"></canvas>
+                        <img id="videoFrame" style="display:none">
+                        <div class="video-overlay">
+                            <span class="video-badge live" id="liveBadge" style="display:none">● LIVE</span>
+                        </div>
+                        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--text-muted);"
+                            id="placeholder">
+                            <div style="font-size:64px;margin-bottom:12px;">📹</div>
+                            <div style="font-size:16px;">Click <b>Start Detection</b> to begin</div>
+                            <div style="font-size:13px;margin-top:4px;">Webcam + AI detection will activate</div>
+                        </div>
+                    </div>
+
+                    <!-- Audio Transcript -->
+                    <div class="card" style="margin-top:16px;">
+                        <div class="card-header">
+                            <span class="card-title">🎙️ Audio Transcript</span>
+                            <span id="audioStatusBadge" class="badge badge-safe">Idle</span>
+                        </div>
+                        <div class="transcript-area" id="transcriptArea">
+                            <div style="color:var(--text-muted);font-style:italic;">Audio transcripts will appear here
+                                when mic is active...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detection Sidebar -->
+                <div>
+                    <!-- Threat Level -->
+                    <div class="threat-indicator safe" id="threatIndicator">
+                        <div class="threat-score" id="threatScore">0%</div>
+                        <div class="threat-label" id="threatLabel">SAFE</div>
+                    </div>
+
+                    <!-- SOS Button -->
+                    <button class="sos-btn" style="margin-top:16px;" onclick="triggerSOS()">
+                        🆘 SOS PANIC BUTTON
+                    </button>
+
+                    <!-- Detection Details -->
+                    <div class="detection-panel" style="margin-top:16px;">
+                        <div class="detection-item">
+                            <div class="label">Persons Detected</div>
+                            <div class="value" id="detPersons">0</div>
+                        </div>
+                        <div class="detection-item">
+                            <div class="label">Gesture</div>
+                            <div class="value" id="detGesture">None</div>
+                        </div>
+                        <div class="detection-item">
+                            <div class="label">Action</div>
+                            <div class="value" id="detAction">Normal</div>
+                        </div>
+                        <div class="detection-item">
+                            <div class="label">Scene</div>
+                            <div class="value" id="detScene">—</div>
+                        </div>
+                        <div class="detection-item">
+                            <div class="label">Motion Level</div>
+                            <div class="value" id="detMotion">0.00</div>
+                        </div>
+                        <div class="detection-item">
+                            <div class="label">Evidence</div>
+                            <div class="value" id="detEvidence" style="font-size:12px;">—</div>
+                        </div>
+                    </div>
+
+                    <!-- GPS Location -->
+                    <div class="card" style="margin-top:16px;">
+                        <div class="card-header">
+                            <span class="card-title">📍 GPS Location</span>
+                        </div>
+                        <div class="gps-display">
+                            <div>Status: <span id="gpsStatus" style="color:var(--warning);">Requesting...</span></div>
+                            <div>Latitude: <span class="coords" id="gpsLat">—</span></div>
+                            <div>Longitude: <span class="coords" id="gpsLng">—</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toasts"></div>
+
+    <script>
+        let ws = null;
+        let videoStream = null;
+        let videoEl = null;
+        let canvasEl = document.getElementById('videoCanvas');
+        let ctx = canvasEl.getContext('2d');
+        let frameImg = document.getElementById('videoFrame');
+        let sending = false;
+        let audioSSE = null;
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toasts');
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.textContent = msg;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 4000);
+        }
+
+        // ── GPS ──────────────────────────────────────────────────────────
+        function initGPS() {
+            if (!navigator.geolocation) {
+                document.getElementById('gpsStatus').textContent = 'Not available';
+                return;
+            }
+            navigator.geolocation.watchPosition(
+                pos => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    document.getElementById('gpsStatus').innerHTML = '<span style="color:var(--success);">Active ✓</span>';
+                    document.getElementById('gpsLat').textContent = lat.toFixed(6);
+                    document.getElementById('gpsLng').textContent = lng.toFixed(6);
+                    // Send to server
+                    fetch('/api/location', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ latitude: lat, longitude: lng }),
+                    }).catch(() => { });
+                },
+                err => {
+                    document.getElementById('gpsStatus').textContent = 'Permission denied';
+                },
+                { enableHighAccuracy: true, maximumAge: 10000 }
+            );
+        }
+        initGPS();
+
+        function toggleCamSource() {
+            const src = document.getElementById('camSource').value;
+            document.getElementById('ipCamUrl').style.display = src === 'ipcam' ? 'block' : 'none';
+        }
+
+        // ── Video WebSocket ─────────────────────────────────────────────
+        async function startStream() {
+            const source = document.getElementById('camSource').value;
+            const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
+
+            if (source === 'webcam') {
+                try {
+                    videoStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+                } catch (e) {
+                    showToast('Webcam access denied', 'error');
+                    return;
+                }
+
+                videoEl = document.createElement('video');
+                videoEl.srcObject = videoStream;
+                videoEl.play();
+
+                document.getElementById('placeholder').style.display = 'none';
+                document.getElementById('liveBadge').style.display = 'inline-flex';
+                canvasEl.style.display = 'block';
+                canvasEl.width = 640;
+                canvasEl.height = 480;
+
+                ws = new WebSocket(`${protocol}://${location.host}/ws/video`);
+                ws.onopen = () => {
+                    sending = true;
+                    document.getElementById('startBtn').disabled = true;
+                    document.getElementById('stopBtn').disabled = false;
+                    document.getElementById('camSource').disabled = true;
+                    showToast('Live detection started');
+                    sendFrame();
+                };
+            } else {
+                // IP Camera
+                const url = document.getElementById('ipCamUrl').value.trim();
+                if (!url) return showToast('Please enter an IP Camera URL', 'error');
+
+                document.getElementById('placeholder').style.display = 'none';
+                document.getElementById('liveBadge').style.display = 'inline-flex';
+                canvasEl.style.display = 'none';
+
+                ws = new WebSocket(`${protocol}://${location.host}/ws/ipcam`);
+                ws.onopen = () => {
+                    sending = true;
+                    document.getElementById('startBtn').disabled = true;
+                    document.getElementById('stopBtn').disabled = false;
+                    document.getElementById('camSource').disabled = true;
+                    document.getElementById('ipCamUrl').disabled = true;
+                    ws.send(JSON.stringify({ action: "start", url: url }));
+                    showToast('Connecting to IP Camera...');
+                };
+            }
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.error) {
+                    showToast(data.error, 'error');
+                    stopStream();
+                    return;
+                }
+                if (data.status === 'connected') {
+                    showToast('IP Camera connected! AI Detection active.', 'success');
+                    return;
+                }
+                handleDetection(data);
+            };
+
+            ws.onclose = () => {
+                sending = false;
+                document.getElementById('liveBadge').style.display = 'none';
+            };
+
+            ws.onerror = () => showToast('WebSocket error', 'error');
+        }
+
+        function sendFrame() {
+            if (!ws || ws.readyState !== WebSocket.OPEN || !sending) return;
+
+            // Only capture if video has dimensions (prevents early errors)
+            if (videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+                ctx.drawImage(videoEl, 0, 0, 640, 480);
+                const dataUrl = canvasEl.toDataURL('image/jpeg', 0.6); // Reduced quality for faster transfer
+                ws.send(JSON.stringify({ frame: dataUrl }));
+            } else {
+                // If video not ready yet, try again shortly
+                setTimeout(sendFrame, 100);
+            }
+        }
+
+        function handleDetection(data) {
+            // Show annotated frame
+            if (data.frame) {
+                frameImg.src = 'data:image/jpeg;base64,' + data.frame;
+                frameImg.style.display = 'block';
+                canvasEl.style.display = 'none';
+            }
+
+            // Update threat indicator
+            const level = data.threat_level || 'SAFE';
+            const score = (data.threat_score || 0) * 100;
+            const indicator = document.getElementById('threatIndicator');
+            indicator.className = `threat-indicator ${level.toLowerCase()}`;
+            document.getElementById('threatScore').textContent = score.toFixed(0) + '%';
+            document.getElementById('threatLabel').textContent = level;
+
+            // Detection details
+            document.getElementById('detPersons').textContent = data.persons || 0;
+
+            const g = data.gesture || {};
+            document.getElementById('detGesture').textContent = g.detected
+                ? `${g.gesture} (${(g.confidence * 100).toFixed(0)}%)`
+                : 'None';
+            if (g.detected) document.getElementById('detGesture').style.color = 'var(--warning)';
+            else document.getElementById('detGesture').style.color = '';
+
+            const a = data.action || {};
+            document.getElementById('detAction').textContent = a.is_threat
+                ? `⚠️ ${a.action} (${(a.confidence * 100).toFixed(0)}%)`
+                : 'Normal';
+            if (a.is_threat) document.getElementById('detAction').style.color = 'var(--danger)';
+            else document.getElementById('detAction').style.color = '';
+
+            const s = data.scene || {};
+            document.getElementById('detScene').textContent = s.scenario || '—';
+            document.getElementById('detMotion').textContent = (data.motion || 0).toFixed(4);
+
+            const ev = data.evidence || [];
+            document.getElementById('detEvidence').innerHTML = ev.length
+                ? ev.map(e => `<div style="margin-top:2px;">${e}</div>`).join('')
+                : '—';
+
+            // Audio event piggybacked
+            if (data.audio_event) handleAudioEvent(data.audio_event);
+
+            // Request next frame only AFTER processing this one
+            // This prevents network/server lag from building up a huge buffer
+            if (sending && document.getElementById('camSource').value === 'webcam') {
+                requestAnimationFrame(sendFrame);
+            }
+        }
+
+        function stopStream() {
+            sending = false;
+            const source = document.getElementById('camSource').value;
+
+            if (ws) {
+                if (source === 'ipcam' && ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({ action: "stop" }));
+                }
+                ws.close();
+                ws = null;
+            }
+            if (videoStream) {
+                videoStream.getTracks().forEach(t => t.stop());
+                videoStream = null;
+            }
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('camSource').disabled = false;
+            document.getElementById('ipCamUrl').disabled = false;
+            document.getElementById('liveBadge').style.display = 'none';
+            showToast('Detection stopped');
+        }
+
+        // ── Audio ────────────────────────────────────────────────────────
+        async function toggleAudio() {
+            const btn = document.getElementById('audioBtn');
+            const badge = document.getElementById('audioStatusBadge');
+            const status = await fetch('/api/audio/status').then(r => r.json());
+
+            if (status.running) {
+                // Stop
+                await fetch('/api/audio/stop', { method: 'POST' });
+                btn.textContent = '🎙️ Start Audio';
+                badge.textContent = 'Idle';
+                badge.className = 'badge badge-safe';
+                if (audioSSE) { audioSSE.close(); audioSSE = null; }
+                showToast('Audio stopped');
+            } else {
+                // Start
+                try {
+                    const res = await fetch('/api/audio/start', { method: 'POST' });
+                    const d = await res.json();
+                    if (!res.ok) throw new Error(d.detail);
+                    btn.textContent = '🔴 Stop Audio';
+                    badge.textContent = 'Listening';
+                    badge.className = 'badge badge-active';
+                    showToast('Audio detection started (Vosk)');
+                    startAudioSSE();
+                } catch (e) {
+                    showToast('Audio error: ' + e.message, 'error');
+                }
+            }
+        }
+
+        function startAudioSSE() {
+            audioSSE = new EventSource('/api/audio/events');
+            audioSSE.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                handleAudioEvent(data);
+            };
+        }
+
+        function handleAudioEvent(data) {
+            const area = document.getElementById('transcriptArea');
+            const div = document.createElement('div');
+            div.className = 'transcript-line';
+
+            if (data.type === 'transcript') {
+                div.textContent = `[${data.language || 'en'}] ${data.transcript}`;
+            } else if (data.type === 'detection') {
+                div.className = 'transcript-line alert';
+                div.textContent = `🚨 ALERT: "${data.matched}" (${data.category}, score=${data.score})`;
+                showToast(`Audio threat: ${data.matched}`, 'warning');
+            }
+
+            area.appendChild(div);
+            area.scrollTop = area.scrollHeight;
+
+            // Keep max 100 lines
+            while (area.children.length > 100) area.removeChild(area.firstChild);
+        }
+
+        // ── SOS ──────────────────────────────────────────────────────────
+        async function triggerSOS() {
+            if (!confirm('🆘 Send emergency SOS alert?')) return;
+
+            const lat = parseFloat(document.getElementById('gpsLat').textContent) || null;
+            const lng = parseFloat(document.getElementById('gpsLng').textContent) || null;
+
+            try {
+                const res = await fetch('/api/sos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ latitude: lat, longitude: lng }),
+                });
+                const d = await res.json();
+                showToast('🆘 SOS Alert sent!', 'warning');
+            } catch (e) {
+                showToast('SOS failed', 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

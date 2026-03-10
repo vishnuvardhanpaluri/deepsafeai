@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — DeepSafe</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <div class="auth-page">
+        <div class="auth-card">
+            <div class="brand">
+                <div class="logo-lg">🛡️</div>
+                <h2>Create Account</h2>
+                <p>Join the AI safety network</p>
+            </div>
+
+            <div id="alert" class="alert-msg"></div>
+
+            <form id="registerForm" onsubmit="return handleRegister(event)">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" class="form-control" placeholder="Your name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" class="form-control" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" class="form-control" placeholder="+91 9876543210">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Min 6 characters" required
+                        minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="ec_name">Emergency Contact Name</label>
+                    <input type="text" id="ec_name" class="form-control" placeholder="Contact name">
+                </div>
+                <div class="form-group">
+                    <label for="ec_phone">Emergency Contact Phone</label>
+                    <input type="tel" id="ec_phone" class="form-control" placeholder="+91 9876543210">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">Create Account</button>
+                </div>
+            </form>
+
+            <div class="footer-link">
+                Already have an account? <a href="/login">Sign in</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function handleRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const alert = document.getElementById('alert');
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+            alert.className = 'alert-msg';
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: document.getElementById('name').value,
+                        email: document.getElementById('email').value,
+                        phone: document.getElementById('phone').value,
+                        password: document.getElementById('password').value,
+                        emergency_contact_name: document.getElementById('ec_name').value,
+                        emergency_contact_phone: document.getElementById('ec_phone').value,
+                    }),
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    window.location.href = '/dashboard';
+                } else {
+                    alert.textContent = data.detail || 'Registration failed';
+                    alert.className = 'alert-msg error';
+                }
+            } catch (err) {
+                alert.textContent = 'Network error.';
+                alert.className = 'alert-msg error';
+            }
+            btn.disabled = false;
+            btn.textContent = 'Create Account';
+        }
+    </script>
+</body>
+
+</html>

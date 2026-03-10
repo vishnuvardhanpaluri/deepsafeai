@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — DeepSafe</title>
+    <meta name="description" content="AI-powered DeepSafe Safety & Tracking System Dashboard">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <a href="/" class="sidebar-brand"
+                style="text-decoration: none; color: inherit; display: flex; align-items: center; cursor: pointer;">
+                <div class="logo">🛡️</div>
+                <div>
+                    <h1>DeepSafe</h1>
+                    <small>AI-Powered Protection</small>
+                </div>
+            </a>
+            <nav class="sidebar-nav">
+                <div class="nav-section">Main</div>
+                <a href="/dashboard" class="nav-link active">
+                    <span class="icon">📊</span> Dashboard
+                </a>
+                <a href="/live" class="nav-link">
+                    <span class="icon">📹</span> Live Monitor
+                </a>
+                <a href="/incidents" class="nav-link">
+                    <span class="icon">📋</span> Incidents
+                </a>
+
+                <!-- NEW UPLOAD MEDIA BUTTON -->
+                <a href="/upload" class="nav-link">
+                    <span class="icon">📁</span> Upload Media
+                </a>
+
+                <div class="nav-section">Management</div>
+                <a href="/police" class="nav-link">
+                    <span class="icon">🚔</span> Police Dashboard
+                </a>
+                <a href="/settings" class="nav-link">
+                    <span class="icon">⚙️</span> Settings
+                </a>
+                <div class="nav-section">Account</div>
+                <a href="#" class="nav-link" id="userInfo">
+                    <span class="icon">👤</span> <span id="userName">Guest</span>
+                </a>
+                <a href="#" class="nav-link" onclick="logout()">
+                    <span class="icon">🚪</span> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h2>Dashboard</h2>
+                    <p class="subtitle">Real-time system overview</p>
+                </div>
+                <div style="display:flex;gap:10px;">
+                    <button class="btn btn-primary" onclick="window.location.href='/live'">▶ Start Live Monitor</button>
+                    <button class="btn btn-danger" onclick="simulateThreat()">⚡ Simulate Alert</button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card danger">
+                    <div class="stat-icon">🚨</div>
+                    <div>
+                        <div class="stat-value" id="statHigh">0</div>
+                        <div class="stat-label">High Alerts</div>
+                    </div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon">⚠️</div>
+                    <div>
+                        <div class="stat-value" id="statMedium">0</div>
+                        <div class="stat-label">Medium Alerts</div>
+                    </div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-icon">📋</div>
+                    <div>
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">Total Incidents</div>
+                    </div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-icon">✅</div>
+                    <div>
+                        <div class="stat-value" id="statResolved">0</div>
+                        <div class="stat-label">Resolved</div>
+                    </div>
+                </div>
+                <div class="stat-card accent">
+                    <div class="stat-icon">👥</div>
+                    <div>
+                        <div class="stat-value" id="statUsers">0</div>
+                        <div class="stat-label">Registered Users</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Cards -->
+            <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+                <!-- Trend Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📈 7-Day Incident Trend</span>
+                    </div>
+                    <div class="chart-container" id="trendChart"></div>
+                </div>
+
+                <!-- System Status -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🔧 System Status</span>
+                    </div>
+                    <div class="detection-panel">
+                        <div class="detection-item">
+                            <div class="label">Video Detection</div>
+                            <div class="value" style="color:var(--success);">✅ Ready (YOLOv8 + MediaPipe)</div>
+                        </div>
+                        <div class="detection-item">
+                            <div class="label">Audio Detection</div>
+                            <div class="value" id="audioStatus" style="color:var(--text-muted);">⏸ Idle</div>
+                        </div>
+                        <div class="detection-item">
+                            <div class="label">GPS Location</div>
+                            <div class="value" id="gpsStatus" style="color:var(--text-muted);">⌛ Checking...</div>
+                            <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">
+                                Lat: <span id="gpsLat">0.00</span> | Lng: <span id="gpsLng">0.00</span>
+                            </div>
+                        </div>
+                        <div class="detection-item">
+                            <div class="label">Alert System</div>
+                            <div class="value" style="color:var(--success);">✅ Email + SMS Ready</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Incidents Table -->
+            <div class="card" style="margin-top:20px;">
+                <div class="card-header">
+                    <span class="card-title">📋 Recent Incidents</span>
+                    <a href="/incidents" class="btn btn-outline btn-sm">View All →</a>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Level</th>
+                                <th>Score</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Alerts</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incidentsTable">
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    <div class="icon">📋</div>
+                                    <h3>No incidents yet</h3>
+                                    <p>System is monitoring — incidents will appear here.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toasts"></div>
+
+    <script>
+        // Auth check
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (!token) {
+            window.location.href = '/login';
+        }
+        if (user.name) document.getElementById('userName').textContent = user.name;
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toasts');
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.textContent = msg;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 4000);
+        }
+
+        // Load stats
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/stats');
+                const d = await res.json();
+                document.getElementById('statHigh').textContent = d.high_alerts || 0;
+                document.getElementById('statMedium').textContent = d.medium_alerts || 0;
+                document.getElementById('statTotal').textContent = d.total_incidents || 0;
+                document.getElementById('statResolved').textContent = d.resolved || 0;
+                document.getElementById('statUsers').textContent = d.total_users || 0;
+                document.getElementById('audioStatus').innerHTML =
+                    d.audio_running ? '<span style="color:var(--success);">🎙️ Listening</span>' : '⏸ Idle';
+
+                // Render trend chart
+                const chart = document.getElementById('trendChart');
+                if (d.trends && d.trends.length > 0) {
+                    const maxVal = Math.max(...d.trends.map(t => t.count), 1);
+                    chart.innerHTML = d.trends.map(t => {
+                        const h = Math.max(10, (t.count / maxVal) * 180);
+                        const day = t.date.slice(5);
+                        return `<div class="chart-bar" style="height:${h}px">
+                    <span class="bar-value">${t.count}</span>
+                    <span class="bar-label">${day}</span>
+                </div>`;
+                    }).join('');
+                }
+            } catch (e) { console.error('Stats load error:', e); }
+        }
+
+        // Load recent incidents
+        async function loadIncidents() {
+            try {
+                const res = await fetch('/api/incidents?limit=10');
+                const d = await res.json();
+                const tbody = document.getElementById('incidentsTable');
+                if (!d.incidents || d.incidents.length === 0) return;
+
+                tbody.innerHTML = d.incidents.map(i => {
+                    const lvl = i.threat_level || 'SAFE';
+                    const badge = `badge-${lvl.toLowerCase()}`;
+                    const status_badge = i.status === 'RESOLVED' ? 'badge-resolved' : 'badge-active';
+                    const ts = new Date(i.timestamp).toLocaleString();
+                    const alerts = [];
+                    if (i.email_sent) alerts.push('📧');
+                    if (i.sms_sent) alerts.push('📱');
+                    return `<tr>
+                <td>${ts}</td>
+                <td><span class="badge ${badge}">${lvl}</span></td>
+                <td>${(i.confidence * 100).toFixed(0)}%</td>
+                <td>${i.threat_type || 'N/A'}</td>
+                <td><span class="badge ${status_badge}">${i.status}</span></td>
+                <td>${alerts.join(' ') || '—'}</td>
+            </tr>`;
+                }).join('');
+            } catch (e) { console.error('Incidents load error:', e); }
+        }
+
+        async function simulateThreat() {
+            try {
+                const res = await fetch('/api/simulate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ level: 'HIGH' }),
+                });
+                const d = await res.json();
+                showToast('Simulated HIGH alert created!', 'warning');
+                loadStats();
+                loadIncidents();
+            } catch (e) { showToast('Simulation failed', 'error'); }
+        }
+
+        async function handleMediaUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            showToast('Uploading and analyzing media... Please wait.', 'info');
+
+            try {
+                const res = await fetch('/api/upload/media', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    if (data.incidents_found > 0) {
+                        showToast(`Analysis complete! Found ${data.incidents_found} incidents.`, 'warning');
+                    } else {
+                        showToast('Analysis complete! No threats detected.', 'success');
+                    }
+                    // Refresh dash to show the new incidents from the DB
+                    loadStats();
+                    loadIncidents();
+                } else {
+                    showToast(data.detail || 'Upload analysis failed', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('Error uploading media', 'error');
+            } finally {
+                // Reset input
+                event.target.value = '';
+            }
+        }
+
+        // ── GPS ──────────────────────────────────────────────────────────
+        function initGPS() {
+            if (!navigator.geolocation) {
+                document.getElementById('gpsStatus').textContent = 'Not available';
+                return;
+            }
+            navigator.geolocation.watchPosition(
+                pos => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    document.getElementById('gpsStatus').innerHTML = '<span style="color:var(--success);">Active ✓</span>';
+                    document.getElementById('gpsLat').textContent = lat.toFixed(4);
+                    document.getElementById('gpsLng').textContent = lng.toFixed(4);
+                    // Send to server for accurate alerts
+                    fetch('/api/location', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ latitude: lat, longitude: lng }),
+                    }).catch(() => { });
+                },
+                err => {
+                    document.getElementById('gpsStatus').textContent = 'Permission denied';
+                    document.getElementById('gpsStatus').style.color = 'var(--danger)';
+                },
+                { enableHighAccuracy: true, maximumAge: 10000 }
+            );
+        }
+
+        loadStats();
+        loadIncidents();
+        initGPS();
+        setInterval(loadStats, 10000);
+        setInterval(loadIncidents, 15000);
+    </script>
+</body>
+
+</html>
